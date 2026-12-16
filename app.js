@@ -1,25 +1,28 @@
-/* PULSEFORGE — Shared Multi-Page Controller
- * Handles cross-page localStorage theme sync, bottom-sheet mobile nav,
- * scroll-linked parallax kinetic typography, program discipline tabs,
- * and Karvonen heart-rate zone + TRIMP training load calculation.
+/* PULSEFORGE — Luxury Multi-Page Controller
+ * 1. Cross-page localStorage theme persistence (Obsidian / Alabaster / Graphite)
+ * 2. Universal Architectural Veil page transitions (+ native @view-transition)
+ * 3. Scroll-scrubbed letter-spacing & ink illumination manifesto
+ * 4. Animated sliding tab indicator + smooth protocol cross-fade
+ * 5. Karvonen 5-Zone HR & TRIMP Load Calculator + Tier-synced booking form
  */
 (function () {
   'use strict';
 
-  var THEMES = ['carbon', 'chalk', 'titanium'];
-  var THEME_LABELS = { carbon: 'Carbon', chalk: 'Chalk', titanium: 'Titanium' };
-  var STORAGE_KEY = 'pf_theme';
+  var THEMES = ['obsidian', 'alabaster', 'graphite'];
+  var THEME_LABELS = { obsidian: 'Obsidian', alabaster: 'Alabaster', graphite: 'Graphite' };
+  var STORAGE_KEY = 'pf_lux_theme';
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function getSavedTheme() {
+  function getTheme() {
     try {
-      var saved = localStorage.getItem(STORAGE_KEY);
-      if (THEMES.indexOf(saved) !== -1) return saved;
+      var s = localStorage.getItem(STORAGE_KEY);
+      if (THEMES.indexOf(s) !== -1) return s;
     } catch (e) {}
-    return document.documentElement.getAttribute('data-theme') || 'carbon';
+    return document.documentElement.getAttribute('data-theme') || 'obsidian';
   }
 
   function applyTheme(name, persist) {
-    if (THEMES.indexOf(name) === -1) name = 'carbon';
+    if (THEMES.indexOf(name) === -1) name = 'obsidian';
     document.documentElement.setAttribute('data-theme', name);
     if (persist) {
       try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
@@ -30,347 +33,401 @@
       btns[i].classList.toggle('is-active', active);
       btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
     }
-    var mobLbl = document.getElementById('mobThemeLabel');
-    if (mobLbl) mobLbl.textContent = THEME_LABELS[name];
+    var lbl = document.getElementById('mobThemeLabel');
+    if (lbl) lbl.textContent = THEME_LABELS[name];
   }
-
-  applyTheme(getSavedTheme(), false);
+  applyTheme(getTheme(), false);
 
   document.addEventListener('click', function (ev) {
-    var btn = ev.target.closest('[data-set-theme]');
-    if (btn) {
-      applyTheme(btn.getAttribute('data-set-theme'), true);
+    var tBtn = ev.target.closest('[data-set-theme]');
+    if (tBtn) {
+      applyTheme(tBtn.getAttribute('data-set-theme'), true);
       return;
     }
     if (ev.target.closest('#mobThemeCycle')) {
-      var cur = getSavedTheme();
-      var next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
-      applyTheme(next, true);
+      var cur = getTheme();
+      applyTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length], true);
     }
   });
 
-  /* Mobile Bottom-Sheet Drawer */
-  var sheet = document.getElementById('bottomSheet');
-  var backdrop = document.getElementById('sheetBackdrop');
+  /* Universal Architectural Veil Page Transition (Works on file:// & HTTP) */
+  var veil = document.getElementById('pageVeil');
+  function revealPage() {
+    document.documentElement.classList.remove('pf-anim-enter');
+    if (veil) {
+      veil.classList.remove('is-entering');
+      veil.classList.add('is-leaving');
+      setTimeout(function () { veil.classList.remove('is-leaving'); }, 380);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { window.requestAnimationFrame(revealPage); });
+  } else {
+    window.requestAnimationFrame(revealPage);
+  }
+  window.addEventListener('pageshow', revealPage);
+
+  var isStandalone = document.body.getAttribute('data-standalone') === 'true';
+  var toast = document.getElementById('standaloneToast');
+  var toastTimer = null;
+
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest('a[href]');
+    if (!a || a.target === '_blank' || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    var href = a.getAttribute('href');
+    if (!href || !/\.html(#|\?|$)/.test(href)) return;
+
+    if (isStandalone) {
+      ev.preventDefault();
+      if (toast) {
+        toast.textContent = 'Standalone Home Preview: unzip package and open index.html to experience the 3-page transition to ' + href + '.';
+        toast.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('is-show'); }, 3600);
+      }
+      return;
+    }
+
+    if (reducedMotion || !veil) return;
+    ev.preventDefault();
+    veil.classList.remove('is-leaving');
+    veil.classList.add('is-entering');
+    setTimeout(function () {
+      window.location.href = href;
+    }, 280);
+  });
+
+  /* Mobile Staggered Full-Height Overlay Menu */
+  var overlay = document.getElementById('mobOverlay');
   var openBtn = document.getElementById('mobMenuOpen');
   var closeBtn = document.getElementById('mobMenuClose');
-
-  function setSheet(open) {
-    if (!sheet || !backdrop) return;
-    sheet.classList.toggle('is-open', open);
-    backdrop.classList.toggle('is-open', open);
-    sheet.setAttribute('aria-hidden', open ? 'false' : 'true');
+  function setOverlay(open) {
+    if (!overlay) return;
+    overlay.classList.toggle('is-open', open);
+    overlay.setAttribute('aria-hidden', open ? 'false' : 'true');
     if (openBtn) openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
-  if (openBtn) openBtn.addEventListener('click', function () { setSheet(true); });
-  if (closeBtn) closeBtn.addEventListener('click', function () { setSheet(false); });
-  if (backdrop) backdrop.addEventListener('click', function () { setSheet(false); });
-  document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape') setSheet(false);
-  });
+  if (openBtn) openBtn.addEventListener('click', function () { setOverlay(true); });
+  if (closeBtn) closeBtn.addEventListener('click', function () { setOverlay(false); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') setOverlay(false); });
 
-  /* Scroll Progress Bar + Opposing-Plane Parallax Kinetic Typography (index.html) */
-  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var railFill = document.getElementById('scrollRailFill');
-  var kineticStage = document.getElementById('kineticStage');
-  var kineticLines = document.querySelectorAll('.kinetic-line');
-  var kineticPct = document.getElementById('kineticPct');
-  var ticking = false;
+  /* Scroll-Scrubbed Letter-Spacing Expansion & Ink Illumination (index.html) */
+  var mBand = document.getElementById('manifestoBand');
+  var expandWords = document.querySelectorAll('.expand-word');
+  var gaugePct = document.getElementById('manifestoPct');
+  var gaugeFill = document.getElementById('gaugeBarFill');
+  var scrollTick = false;
 
-  function updateScroll() {
-    ticking = false;
-    var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    var pagePct = Math.min(100, Math.max(0, (window.scrollY / docH) * 100));
-    if (railFill) railFill.style.width = pagePct.toFixed(1) + '%';
+  function updateManifesto() {
+    scrollTick = false;
+    if (!mBand || !expandWords.length) return;
+    var rect = mBand.getBoundingClientRect();
+    var vh = window.innerHeight || 800;
+    var prog = Math.min(1, Math.max(0, (vh - rect.top) / (vh + rect.height * 0.65)));
+    var pct = Math.round(prog * 100);
+    if (gaugePct) gaugePct.textContent = (pct < 10 ? '0' : '') + pct + ' / 100';
+    if (gaugeFill) gaugeFill.style.width = pct + '%';
 
-    if (kineticStage && kineticLines.length) {
-      var rect = kineticStage.getBoundingClientRect();
-      var vh = window.innerHeight || 800;
-      var raw = (vh - rect.top) / (vh + rect.height);
-      var prog = Math.min(1, Math.max(0, raw));
-      var pctInt = Math.round(prog * 100);
-      if (kineticPct) {
-        kineticPct.textContent = 'SCROLL TELEMETRY · ' + (pctInt < 10 ? '0' : '') + pctInt + '%';
-      }
-      if (!reducedMotion) {
-        var amp = window.innerWidth <= 960 ? 22 : 76;
-        var centered = (prog - 0.5) * 2; // -1 to +1
-        for (var i = 0; i < kineticLines.length; i++) {
-          var dir = i % 2 === 0 ? 1 : -1;
-          var shift = (centered * amp * dir).toFixed(1);
-          var scale = (0.96 + prog * 0.07).toFixed(3);
-          kineticLines[i].style.transform = 'translate3d(' + shift + 'px, 0, 0) scale(' + scale + ')';
-        }
+    if (!reducedMotion) {
+      var maxSpread = window.innerWidth <= 960 ? 0.08 : 0.16;
+      for (var i = 0; i < expandWords.length; i++) {
+        var local = Math.min(1, Math.max(0, (prog - i * 0.16) / 0.52));
+        var ls = (-0.02 + local * maxSpread).toFixed(4);
+        var op = (0.24 + local * 0.76).toFixed(3);
+        var ty = ((1 - local) * 14).toFixed(1);
+        expandWords[i].style.letterSpacing = ls + 'em';
+        expandWords[i].style.opacity = op;
+        expandWords[i].style.transform = 'translate3d(0, ' + ty + 'px, 0)';
       }
     }
   }
-
   window.addEventListener('scroll', function () {
-    if (!ticking) {
-      ticking = true;
-      window.requestAnimationFrame(updateScroll);
+    if (!scrollTick) {
+      scrollTick = true;
+      window.requestAnimationFrame(updateManifesto);
     }
   }, { passive: true });
-  window.addEventListener('resize', updateScroll, { passive: true });
-  updateScroll();
+  window.addEventListener('resize', updateManifesto, { passive: true });
+  updateManifesto();
 
-  /* Page 2: Programs In-Page Discipline Filter Tabs + Live Block Inspector */
-  var PROGRAMS_DATA = {
+  /* Page 2: Animated Sliding Pill Tab Switcher + Curated Dossier */
+  var PROTOCOLS = {
     hypertrophy: {
       title: 'Structural Hypertrophy 01',
       zone: 'Zone 2–3 (128–152 BPM)',
       rpe: 'RPE 8.0–9.0',
-      duration: '55 Min · 4x / Wk',
-      arena: 'Rack Bay A · Force Plates',
-      summary: 'Velocity-tracked compound lifts paired with controlled eccentric tempo blocks to build lean force output without joint overload.',
+      cadence: '55 Min · 4x / Wk',
+      suite: 'Velocity Bay A',
+      desc: 'Linear-transducer monitored compound lifts with deliberate eccentric tempo to build architectural strength and joint integrity.',
       split: [
-        ['Mon', 'Lower Strength + Eccentric Quad'],
-        ['Tue', 'Upper Push/Pull + Scapular Control'],
-        ['Thu', 'Posterior Chain + Trap Bar Velocity'],
-        ['Sat', 'Full-Body Mechanical Tension']
+        ['MON', 'Lower Force + Controlled Eccentric'],
+        ['TUE', 'Upper Push/Pull + Scapular Precision'],
+        ['THU', 'Posterior Chain + Trap Bar Speed'],
+        ['SAT', 'Full-Body Mechanical Tension']
       ],
-      goalParam: 'strength'
+      goal: 'strength'
     },
     power: {
       title: 'Barbell Force & Power',
       zone: 'Zone 2 (120–142 BPM)',
-      rpe: 'RPE 8.5 · Peak Wattage',
-      duration: '60 Min · 3x / Wk',
-      arena: 'Olympic Lifting Platforms',
-      summary: 'Sub-maximal speed work and Olympic pull derivatives measured via linear position transducers for explosive rate of force development.',
+      rpe: 'RPE 8.5 · Peak Watt',
+      cadence: '60 Min · 3x / Wk',
+      suite: 'Olympic Platforms',
+      desc: 'Sub-maximal velocity work and Olympic pull derivatives engineered for explosive rate of force development.',
       split: [
-        ['Mon', 'Dynamic Effort Squat + Broad Jumps'],
-        ['Wed', 'Clean Pulls + Weighted Chin-Ups'],
-        ['Fri', 'Max Velocity Deadlift + Sled Drive']
+        ['MON', 'Dynamic Squat + Horizontal Plyo'],
+        ['WED', 'Clean Pulls + Weighted Pull-Ups'],
+        ['FRI', 'Peak Velocity Deadlift + Sled Drive']
       ],
-      goalParam: 'strength'
+      goal: 'strength'
     },
     metcon: {
       title: 'Threshold MetCon 45',
       zone: 'Zone 4 (162–176 BPM)',
       rpe: 'RPE 8.5–9.5',
-      duration: '45 Min · 3x / Wk',
-      arena: 'Turf Lane + Concept2 Rowers',
-      summary: 'Structured lactate-threshold intervals alternating SkiErg, Assault Bike, and loaded sled pushes with strict 1:1 work-to-rest telemetry.',
+      cadence: '45 Min · 3x / Wk',
+      suite: '40m Turf & Erg Suite',
+      desc: 'Structured lactate-threshold intervals uniting Concept2 rowers, SkiErgs, and weighted sleds on strict 1:1 telemetry.',
       split: [
-        ['Tue', '4x6m Threshold Erg + Sled Sprint'],
-        ['Thu', 'EMOM 32 Aerobic Power Intervals'],
-        ['Sat', 'Team Hybrid Relay Conditioning']
+        ['TUE', '4x6m Threshold Erg + Sled Sprint'],
+        ['THU', 'EMOM 32 Aerobic Power Blocks'],
+        ['SAT', 'Partner Hybrid Threshold Relay']
       ],
-      goalParam: 'endurance'
+      goal: 'endurance'
     },
     vo2: {
       title: 'VO2 Max Engine Lab',
       zone: 'Zone 4–5 (170–186 BPM)',
       rpe: 'RPE 9.0',
-      duration: '40 Min · 2x / Wk',
-      arena: 'Curve Treadmills + Wattbikes',
-      summary: 'Norwegian 4x4 aerobic capacity blocks designed to raise maximal oxygen uptake and accelerate heart-rate recovery between bouts.',
+      cadence: '40 Min · 2x / Wk',
+      suite: 'Wattbike Studio',
+      desc: 'Norwegian 4x4 aerobic power protocols calibrated to elevate maximal oxygen uptake and accelerate recovery.',
       split: [
-        ['Wed', '4x4m @ 90% Max HR / 3m Active Rest'],
-        ['Sun', 'Zone 2 Base Flush + 6x30s Strides']
+        ['WED', '4x4m @ 90% Max HR / 3m Flush'],
+        ['SUN', 'Zone 2 Base + 6x30s Strides']
       ],
-      goalParam: 'endurance'
+      goal: 'endurance'
     },
     hybrid: {
       title: 'Hybrid Athlete Protocol',
-      zone: 'Zone 2–4 Polarized',
+      zone: 'Polarized Z2 / Z4',
       rpe: 'RPE 7.5–8.5',
-      duration: '60 Min · 5x / Wk',
-      arena: 'Full Lab Access',
-      summary: 'Concurrent strength and endurance periodization balancing heavy compound lifts with polarized aerobic conditioning.',
+      cadence: '60 Min · 5x / Wk',
+      suite: 'Full Club Access',
+      desc: 'Concurrent strength and endurance periodization balancing heavy compound lifts with polarized aerobic conditioning.',
       split: [
-        ['Mon', 'Heavy Lower + Zone 2 Flush'],
-        ['Tue', 'Threshold Run + Core Stability'],
-        ['Thu', 'Upper Strength + SkiErg Power'],
-        ['Sat', '90m Hybrid Simulation Block']
+        ['MON', 'Heavy Lower + Zone 2 Recovery'],
+        ['TUE', 'Threshold Intervals + Core'],
+        ['THU', 'Upper Strength + SkiErg Output'],
+        ['SAT', '90m Hybrid Endurance Block']
       ],
-      goalParam: 'hybrid'
+      goal: 'hybrid'
     },
     recovery: {
-      title: 'Contrast & Mobility Reset',
+      title: 'Thermal & Mobility Reset',
       zone: 'Zone 1 (<120 BPM)',
-      rpe: 'RPE 4.0 · Parasympathetic',
-      duration: '45 Min · Daily',
-      arena: 'Thermal Suite + Mobility Floor',
-      summary: 'Loaded end-range joint mobility followed by guided sauna and 48°F cold-plunge contrast protocols to drop cortisol and restore HRV.',
+      rpe: 'RPE 4.0 · Restorative',
+      cadence: '45 Min · Daily',
+      suite: 'Cedar Sauna & Plunge',
+      desc: 'End-range joint CARs followed by 165°F cedar sauna and 48°F cold plunge contrast cycles to restore HRV.',
       split: [
-        ['Phase 1', '15m Thoracic & Hip CARs Mobility'],
-        ['Phase 2', '18m Infrared Sauna (165°F)'],
-        ['Phase 3', '3m Cold Plunge + Nasal Breathwork']
+        ['PHASE I', '15m Thoracic & Hip Mobility'],
+        ['PHASE II', '18m Infrared Cedar Sauna'],
+        ['PHASE III', '3m Cold Plunge + Breathwork']
       ],
-      goalParam: 'hybrid'
+      goal: 'hybrid'
     }
   };
 
-  var filterTabs = document.querySelectorAll('.filter-tab');
-  var progCards = document.querySelectorAll('.prog-card');
-  var tabCount = document.getElementById('tabCount');
+  var tabSlider = document.getElementById('tabSlider');
+  var luxTabs = document.querySelectorAll('.lux-tab');
+  var protoList = document.getElementById('protocolList');
+  var protoItems = document.querySelectorAll('.protocol-item');
+  var tabStatus = document.getElementById('tabStatus');
+  var dossierCard = document.getElementById('dossierCard');
 
-  function selectProgram(key) {
-    var d = PROGRAMS_DATA[key];
+  function positionSlider(activeBtn) {
+    if (!tabSlider || !activeBtn || window.innerWidth <= 960) return;
+    tabSlider.style.width = activeBtn.offsetWidth + 'px';
+    tabSlider.style.transform = 'translate3d(' + (activeBtn.offsetLeft - 4) + 'px, 0, 0)';
+  }
+
+  function renderDossier(key, animate) {
+    var d = PROTOCOLS[key];
     if (!d) return;
-    for (var i = 0; i < progCards.length; i++) {
-      var active = progCards[i].getAttribute('data-program') === key;
-      progCards[i].classList.toggle('is-selected', active);
-      progCards[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+    for (var i = 0; i < protoItems.length; i++) {
+      var sel = protoItems[i].getAttribute('data-protocol') === key;
+      protoItems[i].classList.toggle('is-selected', sel);
+      protoItems[i].setAttribute('aria-pressed', sel ? 'true' : 'false');
     }
-    var elTitle = document.getElementById('inspTitle');
-    var elDesc = document.getElementById('inspDesc');
-    var elZone = document.getElementById('inspZone');
-    var elRpe = document.getElementById('inspRpe');
-    var elDur = document.getElementById('inspDur');
-    var elArena = document.getElementById('inspArena');
-    var elSplit = document.getElementById('inspSplit');
-    var elCta = document.getElementById('inspJoinCta');
-
-    if (elTitle) elTitle.textContent = d.title;
-    if (elDesc) elDesc.textContent = d.summary;
-    if (elZone) elZone.textContent = d.zone;
-    if (elRpe) elRpe.textContent = d.rpe;
-    if (elDur) elDur.textContent = d.duration;
-    if (elArena) elArena.textContent = d.arena;
-    if (elCta) elCta.setAttribute('href', 'join.html?goal=' + d.goalParam);
-    if (elSplit) {
-      elSplit.innerHTML = '';
-      for (var j = 0; j < d.split.length; j++) {
-        var li = document.createElement('li');
-        var st = document.createElement('strong');
-        st.textContent = d.split[j][0];
-        var sp = document.createElement('span');
-        sp.textContent = d.split[j][1];
-        li.appendChild(st);
-        li.appendChild(sp);
-        elSplit.appendChild(li);
+    function applyData() {
+      var set = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+      set('dosTitle', d.title);
+      set('dosDesc', d.desc);
+      set('dosZone', d.zone);
+      set('dosRpe', d.rpe);
+      set('dosCadence', d.cadence);
+      set('dosSuite', d.suite);
+      var cta = document.getElementById('dosCta');
+      if (cta) cta.setAttribute('href', 'join.html?goal=' + d.goal);
+      var ul = document.getElementById('dosSplit');
+      if (ul) {
+        ul.innerHTML = '';
+        for (var j = 0; j < d.split.length; j++) {
+          var li = document.createElement('li');
+          var st = document.createElement('strong');
+          st.textContent = d.split[j][0];
+          var sp = document.createElement('span');
+          sp.textContent = d.split[j][1];
+          li.appendChild(st);
+          li.appendChild(sp);
+          ul.appendChild(li);
+        }
       }
+      if (dossierCard) dossierCard.classList.remove('is-updating');
+    }
+    if (animate && dossierCard && !reducedMotion) {
+      dossierCard.classList.add('is-updating');
+      setTimeout(applyData, 140);
+    } else {
+      applyData();
     }
   }
 
-  if (filterTabs.length && progCards.length) {
-    for (var t = 0; t < filterTabs.length; t++) {
-      filterTabs[t].addEventListener('click', function () {
-        var cat = this.getAttribute('data-filter');
-        for (var k = 0; k < filterTabs.length; k++) {
-          var isAct = filterTabs[k] === this;
-          filterTabs[k].classList.toggle('is-active', isAct);
-          filterTabs[k].setAttribute('aria-selected', isAct ? 'true' : 'false');
+  if (luxTabs.length && protoItems.length) {
+    var activeTab = document.querySelector('.lux-tab.is-active') || luxTabs[0];
+    positionSlider(activeTab);
+    window.addEventListener('resize', function () {
+      var cur = document.querySelector('.lux-tab.is-active');
+      if (cur) positionSlider(cur);
+    }, { passive: true });
+
+    for (var t = 0; t < luxTabs.length; t++) {
+      luxTabs[t].addEventListener('click', function () {
+        var btn = this;
+        var cat = btn.getAttribute('data-filter');
+        for (var k = 0; k < luxTabs.length; k++) {
+          var on = luxTabs[k] === btn;
+          luxTabs[k].classList.toggle('is-active', on);
+          luxTabs[k].setAttribute('aria-selected', on ? 'true' : 'false');
         }
-        var shown = 0;
-        var firstVisible = null;
-        for (var c = 0; c < progCards.length; c++) {
-          var match = cat === 'all' || progCards[c].getAttribute('data-cat') === cat;
-          progCards[c].classList.toggle('is-hidden', !match);
-          if (match) {
-            shown++;
-            if (!firstVisible) firstVisible = progCards[c].getAttribute('data-program');
+        positionSlider(btn);
+
+        function applyFilter() {
+          var shown = 0;
+          var firstVis = null;
+          for (var c = 0; c < protoItems.length; c++) {
+            var match = cat === 'all' || protoItems[c].getAttribute('data-cat') === cat;
+            protoItems[c].classList.toggle('is-hidden', !match);
+            if (match) {
+              shown++;
+              if (!firstVis) firstVis = protoItems[c].getAttribute('data-protocol');
+            }
           }
+          if (tabStatus) tabStatus.textContent = shown + ' of ' + protoItems.length + ' protocols';
+          if (firstVis) renderDossier(firstVis, false);
+          if (protoList) protoList.classList.remove('is-swapping');
         }
-        if (tabCount) tabCount.textContent = 'Showing ' + shown + ' of ' + progCards.length + ' protocols';
-        if (firstVisible) selectProgram(firstVisible);
+
+        if (protoList && !reducedMotion) {
+          protoList.classList.add('is-swapping');
+          setTimeout(applyFilter, 160);
+        } else {
+          applyFilter();
+        }
       });
     }
-    for (var p = 0; p < progCards.length; p++) {
-      progCards[p].addEventListener('click', function () {
-        selectProgram(this.getAttribute('data-program'));
+    for (var p = 0; p < protoItems.length; p++) {
+      protoItems[p].addEventListener('click', function () {
+        renderDossier(this.getAttribute('data-protocol'), true);
       });
     }
-    selectProgram('hypertrophy');
+    renderDossier('hypertrophy', false);
   }
 
-  /* Page 3: Karvonen Heart-Rate Zone & TRIMP Load Calculator + Tiers + Form */
+  /* Page 3: Karvonen 5-Zone HR & TRIMP Load Calculator + Tier-Synced Form */
   var ageRange = document.getElementById('ageRange');
   var rhrRange = document.getElementById('rhrRange');
   var sessRange = document.getElementById('sessRange');
-  var goalBtns = document.querySelectorAll('.goal-pill');
-  var activeGoal = 'hybrid';
+  var focusBtns = document.querySelectorAll('.focus-btn');
+  var activeFocus = 'hybrid';
 
   if (window.location.search) {
     var m = window.location.search.match(/[?&]goal=(strength|endurance|hybrid)/);
-    if (m) activeGoal = m[1];
+    if (m) activeFocus = m[1];
   }
 
-  function updateCalculator() {
+  function updateCalc() {
     if (!ageRange || !rhrRange || !sessRange) return;
     var age = parseInt(ageRange.value, 10) || 30;
-    var rhr = parseInt(rhrRange.value, 10) || 56;
+    var rhr = parseInt(rhrRange.value, 10) || 54;
     var sess = parseInt(sessRange.value, 10) || 4;
 
     var maxHr = 220 - age;
     var hrr = Math.max(40, maxHr - rhr);
+    var set = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
 
-    var ageVal = document.getElementById('ageVal');
-    var rhrVal = document.getElementById('rhrVal');
-    var sessVal = document.getElementById('sessVal');
-    if (ageVal) ageVal.textContent = age + ' yrs';
-    if (rhrVal) rhrVal.textContent = rhr + ' bpm';
-    if (sessVal) sessVal.textContent = sess + ' days / wk';
+    set('ageVal', age + ' yrs');
+    set('rhrVal', rhr + ' bpm');
+    set('sessVal', sess + ' days / wk');
+    set('outMaxHr', maxHr + ' bpm');
+    set('outHrr', hrr + ' bpm');
 
-    var outMax = document.getElementById('outMaxHr');
-    var outHrr = document.getElementById('outHrr');
-    var outLoad = document.getElementById('outTrimp');
-    if (outMax) outMax.textContent = maxHr + ' bpm';
-    if (outHrr) outHrr.textContent = hrr + ' bpm';
-
-    var goalFactor = activeGoal === 'endurance' ? 1.18 : (activeGoal === 'strength' ? 0.92 : 1.08);
-    var weeklyTrimp = Math.round(sess * 52 * goalFactor * (hrr / 130));
-    if (outLoad) outLoad.textContent = weeklyTrimp + ' pts';
+    var factor = activeFocus === 'endurance' ? 1.18 : (activeFocus === 'strength' ? 0.92 : 1.08);
+    set('outTrimp', Math.round(sess * 52 * factor * (hrr / 130)) + ' pts');
 
     var zones = [
-      { id: 'z1', lo: 0.50, hi: 0.60, w: 36 },
-      { id: 'z2', lo: 0.60, hi: 0.70, w: 54 },
-      { id: 'z3', lo: 0.70, hi: 0.80, w: 72 },
-      { id: 'z4', lo: 0.80, hi: 0.90, w: 88 },
+      { id: 'z1', lo: 0.50, hi: 0.60, w: 34 },
+      { id: 'z2', lo: 0.60, hi: 0.70, w: 52 },
+      { id: 'z3', lo: 0.70, hi: 0.80, w: 70 },
+      { id: 'z4', lo: 0.80, hi: 0.90, w: 86 },
       { id: 'z5', lo: 0.90, hi: 1.00, w: 100 }
     ];
     for (var i = 0; i < zones.length; i++) {
       var z = zones[i];
-      var bLo = Math.round(rhr + hrr * z.lo);
-      var bHi = Math.round(rhr + hrr * z.hi);
-      var bpmEl = document.getElementById(z.id + 'Bpm');
-      var barEl = document.getElementById(z.id + 'Bar');
-      if (bpmEl) bpmEl.textContent = bLo + '–' + bHi + ' bpm';
-      if (barEl) barEl.style.width = z.w + '%';
+      set(z.id + 'Bpm', Math.round(rhr + hrr * z.lo) + '–' + Math.round(rhr + hrr * z.hi) + ' bpm');
+      var bar = document.getElementById(z.id + 'Bar');
+      if (bar) bar.style.width = z.w + '%';
     }
 
-    var recText = document.getElementById('recTrackText');
-    if (recText) {
-      if (activeGoal === 'strength') {
-        recText.textContent = 'Recommended: Structural Hypertrophy 01 + Barbell Force (Target Z2–Z3)';
-      } else if (activeGoal === 'endurance') {
-        recText.textContent = 'Recommended: Threshold MetCon 45 + VO2 Max Engine Lab (Target Z4–Z5)';
+    var rec = document.getElementById('recTrackText');
+    if (rec) {
+      if (activeFocus === 'strength') {
+        rec.textContent = 'Recommended: Structural Hypertrophy 01 + Barbell Force (Target Z2–Z3)';
+      } else if (activeFocus === 'endurance') {
+        rec.textContent = 'Recommended: Threshold MetCon 45 + VO2 Max Engine Lab (Target Z4–Z5)';
       } else {
-        recText.textContent = 'Recommended: Hybrid Athlete Protocol + Contrast Reset (Polarized Z2/Z4)';
+        rec.textContent = 'Recommended: Hybrid Athlete Protocol + Thermal Reset (Polarized Z2/Z4)';
       }
     }
   }
 
   if (ageRange && rhrRange && sessRange) {
-    ageRange.addEventListener('input', updateCalculator);
-    rhrRange.addEventListener('input', updateCalculator);
-    sessRange.addEventListener('input', updateCalculator);
-    for (var g = 0; g < goalBtns.length; g++) {
-      var isInit = goalBtns[g].getAttribute('data-goal') === activeGoal;
-      goalBtns[g].classList.toggle('is-active', isInit);
-      goalBtns[g].addEventListener('click', function () {
-        activeGoal = this.getAttribute('data-goal');
-        for (var j = 0; j < goalBtns.length; j++) {
-          goalBtns[j].classList.toggle('is-active', goalBtns[j] === this);
+    ageRange.addEventListener('input', updateCalc);
+    rhrRange.addEventListener('input', updateCalc);
+    sessRange.addEventListener('input', updateCalc);
+    for (var g = 0; g < focusBtns.length; g++) {
+      focusBtns[g].classList.toggle('is-active', focusBtns[g].getAttribute('data-goal') === activeFocus);
+      focusBtns[g].addEventListener('click', function () {
+        activeFocus = this.getAttribute('data-goal');
+        for (var j = 0; j < focusBtns.length; j++) {
+          focusBtns[j].classList.toggle('is-active', focusBtns[j] === this);
         }
-        updateCalculator();
+        updateCalc();
       });
     }
-    updateCalculator();
+    updateCalc();
   }
 
-  /* Membership Tier Selector -> Syncs into Booking Form */
-  var tierBtns = document.querySelectorAll('.tier-btn');
+  var tierOpts = document.querySelectorAll('.tier-opt');
   var tierInput = document.getElementById('selectedTierInput');
-  if (tierBtns.length) {
-    for (var tb = 0; tb < tierBtns.length; tb++) {
-      tierBtns[tb].addEventListener('click', function () {
-        for (var j = 0; j < tierBtns.length; j++) {
-          tierBtns[j].classList.toggle('is-active', tierBtns[j] === this);
-          tierBtns[j].setAttribute('aria-pressed', tierBtns[j] === this ? 'true' : 'false');
+  if (tierOpts.length) {
+    for (var tb = 0; tb < tierOpts.length; tb++) {
+      tierOpts[tb].addEventListener('click', function () {
+        for (var j = 0; j < tierOpts.length; j++) {
+          var on = tierOpts[j] === this;
+          tierOpts[j].classList.toggle('is-active', on);
+          tierOpts[j].setAttribute('aria-pressed', on ? 'true' : 'false');
         }
         if (tierInput) tierInput.value = this.getAttribute('data-tier-label');
       });
@@ -384,32 +441,12 @@
       ev.preventDefault();
       var name = (document.getElementById('memberName').value || '').trim();
       var email = (document.getElementById('memberEmail').value || '').trim();
-      var tier = tierInput ? tierInput.value : 'Performance Pro ($225/mo)';
+      var tier = tierInput ? tierInput.value : 'Atelier Pro ($290/mo)';
       if (!name || email.indexOf('@') === -1) {
-        joinReply.textContent = 'Please enter your name and a valid email address to reserve your lab assessment.';
+        joinReply.textContent = 'Please provide your name and a valid email address to reserve your private assessment.';
         return;
       }
-      joinReply.textContent = 'Assessment booked for ' + name + ' — ' + tier + ' (demo confirmation; no payment charged).';
-    });
-  }
-
-  /* Standalone Preview Link Guard (only active when data-standalone="true") */
-  if (document.body.getAttribute('data-standalone') === 'true') {
-    var toast = document.getElementById('standaloneToast');
-    var toastTimer = null;
-    document.addEventListener('click', function (ev) {
-      var a = ev.target.closest('a[href]');
-      if (!a) return;
-      var href = a.getAttribute('href');
-      if (href && /\.html(#|\?|$)/.test(href)) {
-        ev.preventDefault();
-        if (toast) {
-          toast.textContent = 'Standalone Home Preview: unzip the package and open index.html to navigate to ' + href + '.';
-          toast.classList.add('is-show');
-          clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () { toast.classList.remove('is-show'); }, 3600);
-        }
-      }
+      joinReply.textContent = 'Private assessment confirmed for ' + name + ' — ' + tier + ' (demo confirmation; no charge).';
     });
   }
 })();

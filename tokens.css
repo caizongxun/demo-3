@@ -1,76 +1,77 @@
-/* PULSEFORGE — 3-Layer Design Token Spine
- * Edit accent or neutral tokens below to rebrand all 3 pages in minutes.
- * Themes: carbon (default dark), chalk (light), titanium (cold slate dark)
+/* PULSEFORGE — Luxury Architectural Design Token Spine
+ * Themes: obsidian (default dark), alabaster (gallery light), graphite (cryo slate dark)
+ * 90/10 color discipline: calm architectural neutrals + single burnished accent.
  */
 :root,
-[data-theme="carbon"] {
-  --bg: #0c0d10;
-  --bg-alt: #12141a;
-  --surface: #171a22;
-  --surface-elevated: #1f232e;
-  --fg: #f3f4f6;
-  --fg-muted: #9ca3af;
-  --fg-subtle: #6b7280;
-  --border: #262b36;
-  --border-strong: #3a4152;
-  --accent: #c6f135;
-  --accent-hover: #d4f75c;
-  --accent-fg: #0b0c0e;
-  --accent-soft: rgba(198, 241, 53, 0.14);
-  --dot-color: rgba(243, 244, 246, 0.08);
-  --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.35);
+[data-theme="obsidian"] {
+  --bg: #0a0a0c;
+  --bg-alt: #101013;
+  --surface: #141418;
+  --surface-elevated: #1b1b21;
+  --fg: #f3f1ec;
+  --fg-muted: #9e9b94;
+  --fg-subtle: #696762;
+  --border: rgba(243, 241, 236, 0.11);
+  --border-strong: rgba(243, 241, 236, 0.24);
+  --accent: #c8a26a;
+  --accent-hover: #d8b580;
+  --accent-fg: #0a0a0c;
+  --accent-soft: rgba(200, 162, 106, 0.13);
+  --veil-bg: #070709;
+  --photo-tint: linear-gradient(180deg, rgba(10,10,12,0.06) 0%, rgba(10,10,12,0.28) 100%);
   --color-scheme: dark;
 }
 
-[data-theme="chalk"] {
-  --bg: #f4f4f0;
-  --bg-alt: #eaeae4;
+[data-theme="alabaster"] {
+  --bg: #f6f4ef;
+  --bg-alt: #eeebe4;
   --surface: #ffffff;
-  --surface-elevated: #fbfbf8;
-  --fg: #111318;
-  --fg-muted: #4b5563;
-  --fg-subtle: #6b7280;
-  --border: #d8d8d0;
-  --border-strong: #b4b4aa;
-  --accent: #d4261c;
-  --accent-hover: #b81f16;
+  --surface-elevated: #faf8f4;
+  --fg: #141311;
+  --fg-muted: #5a564f;
+  --fg-subtle: #837e75;
+  --border: rgba(20, 19, 17, 0.11);
+  --border-strong: rgba(20, 19, 17, 0.24);
+  --accent: #8c2420;
+  --accent-hover: #731c19;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(212, 38, 28, 0.10);
-  --dot-color: rgba(17, 19, 24, 0.09);
-  --shadow-card: 0 16px 34px rgba(17, 19, 24, 0.08);
+  --accent-soft: rgba(140, 36, 32, 0.09);
+  --veil-bg: #ece8df;
+  --photo-tint: linear-gradient(180deg, rgba(20,19,17,0.02) 0%, rgba(20,19,17,0.16) 100%);
   --color-scheme: light;
 }
 
-[data-theme="titanium"] {
-  --bg: #10151c;
-  --bg-alt: #151c26;
-  --surface: #1a2330;
-  --surface-elevated: #222d3d;
-  --fg: #edf2f7;
-  --fg-muted: #94a3b8;
-  --fg-subtle: #64748b;
-  --border: #283548;
-  --border-strong: #3b4d66;
-  --accent: #22d3ee;
-  --accent-hover: #38e0fa;
-  --accent-fg: #071318;
-  --accent-soft: rgba(34, 211, 238, 0.14);
-  --dot-color: rgba(237, 242, 247, 0.07);
-  --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.38);
+[data-theme="graphite"] {
+  --bg: #0e1217;
+  --bg-alt: #131920;
+  --surface: #182029;
+  --surface-elevated: #202a36;
+  --fg: #eef2f6;
+  --fg-muted: #93a1b2;
+  --fg-subtle: #647486;
+  --border: rgba(238, 242, 246, 0.11);
+  --border-strong: rgba(238, 242, 246, 0.24);
+  --accent: #7ec8d9;
+  --accent-hover: #97d7e6;
+  --accent-fg: #0b1116;
+  --accent-soft: rgba(126, 200, 217, 0.13);
+  --veil-bg: #0a0e13;
+  --photo-tint: linear-gradient(180deg, rgba(14,18,23,0.06) 0%, rgba(14,18,23,0.28) 100%);
   --color-scheme: dark;
 }
 
 :root {
-  --font-display: 'Space Grotesk', 'Arial Narrow', system-ui, -apple-system, sans-serif;
-  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: 'Didot', 'Bodoni MT', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Helvetica Neue', 'SF Pro Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --radius-sm: 4px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --topbar-h: 68px;
+  --header-h: 76px;
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
 
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-theme: 0.35s var(--ease-out);
-  --t-fast: 0.18s var(--ease-out);
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-veil: cubic-bezier(0.76, 0, 0.24, 1);
+  --t-theme: 0.38s var(--ease-lux);
+  --t-ui: 0.24s var(--ease-lux);
 }
