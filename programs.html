@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Programs & Zones — PULSEFORGE Performance Lab</title>
+  <meta name="description" content="Filter six measured strength, conditioning, and recovery tracks with weekly microcycle telemetry.">
+  <script>!function(){try{var t=localStorage.getItem('pf_theme');if(t==='carbon'||t==='chalk'||t==='titanium')document.documentElement.setAttribute('data-theme',t);}catch(e){}}();</script>
+  
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scroll-rail" aria-hidden="true"><div class="scroll-rail-fill" id="scrollRailFill"></div></div>
+  <header class="pf-header">
+    <div class="wrap pf-header-inner">
+      <a class="pf-brand" href="index.html">
+        <span class="pf-brand-mark" aria-hidden="true">PF</span>
+        <span>PULSEFORGE</span>
+        <span class="pf-brand-tag">LAB // NYC</span>
+      </a>
+
+      <nav class="pf-nav" aria-label="Primary pages">
+        <a class="pf-nav-link" href="index.html">01 Lab</a>
+        <a class="pf-nav-link" href="programs.html" aria-current="page">02 Programs</a>
+        <a class="pf-nav-link" href="join.html">03 Join &amp; Calc</a>
+      </nav>
+
+      <div class="pf-header-right">
+        <div class="theme-bar" role="group" aria-label="Color theme">
+          <button type="button" class="theme-swatch is-active" data-set-theme="carbon" aria-label="Carbon dark theme" aria-pressed="true"><span class="swatch-chip swatch-chip--carbon"></span></button>
+          <button type="button" class="theme-swatch" data-set-theme="chalk" aria-label="Chalk light theme" aria-pressed="false"><span class="swatch-chip swatch-chip--chalk"></span></button>
+          <button type="button" class="theme-swatch" data-set-theme="titanium" aria-label="Titanium slate theme" aria-pressed="false"><span class="swatch-chip swatch-chip--titanium"></span></button>
+        </div>
+        <a class="btn btn-primary btn-sm" href="join.html#booking">Book Lab Trial</a>
+      </div>
+
+      <div class="mob-controls">
+        <button type="button" class="mob-btn" id="mobThemeCycle" aria-label="Cycle color theme">
+          <span class="mob-theme-dot" aria-hidden="true"></span>
+          <span id="mobThemeLabel">Carbon</span>
+        </button>
+        <button type="button" class="mob-btn" id="mobMenuOpen" aria-controls="bottomSheet" aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true"></div>
+  <aside class="bottom-sheet" id="bottomSheet" aria-hidden="true" aria-label="Mobile navigation">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <span class="sheet-title">PulseForge · 3-Page Navigation</span>
+      <button type="button" class="sheet-close" id="mobMenuClose" aria-label="Close navigation">Close</button>
+    </div>
+    <nav class="sheet-links" aria-label="Mobile pages">
+      <a class="sheet-link" href="index.html"><span>01 · Performance Lab (Home)</span><span>&rarr;</span></a>
+      <a class="sheet-link" href="programs.html" aria-current="page"><span>02 · Training Programs</span><span>&rarr;</span></a>
+      <a class="sheet-link" href="join.html"><span>03 · HR Calculator &amp; Join</span><span>&rarr;</span></a>
+    </nav>
+    <div class="sheet-themes" role="group" aria-label="Mobile themes">
+      <button type="button" class="sheet-theme-btn is-active" data-set-theme="carbon"><span class="swatch-chip swatch-chip--carbon"></span>Carbon</button>
+      <button type="button" class="sheet-theme-btn" data-set-theme="chalk"><span class="swatch-chip swatch-chip--chalk"></span>Chalk</button>
+      <button type="button" class="sheet-theme-btn" data-set-theme="titanium"><span class="swatch-chip swatch-chip--titanium"></span>Titanium</button>
+    </div>
+  </aside>
+  <main>
+    <section class="subpage-hero">
+      <div class="wrap subpage-grid">
+        <div>
+          <span class="eyebrow">02 / TRAINING PROGRAMS &amp; STUDIO ZONES</span>
+          <h1 class="subpage-h1">Measured Protocols.<br>Built For Progression.</h1>
+          <p class="hero-lead">
+            Filter all six PULSEFORGE training tracks by discipline, inspect weekly microcycle splits, and launch straight into your personalized heart-rate blueprint.
+          </p>
+        </div>
+        <div class="subpage-photo">
+          <img src="assets/images/pulseforge-group-studio.jpg" width="1200" height="800" alt="Small-group strength and conditioning session at PulseForge studio">
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad">
+      <div class="wrap">
+        <div class="tab-toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Program discipline filter">
+            <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">All Tracks (6)</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="strength">Strength</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="conditioning">Conditioning</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="recovery">Recovery</button>
+          </div>
+          <span class="tab-count" id="tabCount">Showing 6 of 6 protocols</span>
+        </div>
+
+        <div class="programs-layout">
+          <div class="program-cards" id="programCards">
+            <button type="button" class="prog-card is-selected" data-cat="strength" data-program="hypertrophy" aria-pressed="true">
+              <span class="prog-badge">Strength</span>
+              <h3>Structural Hypertrophy 01</h3>
+              <p>Velocity-monitored compound lifts and controlled eccentric tempo blocks for lean force production.</p>
+              <div class="prog-specs"><span>55 MIN · 4X/WK</span><span>ZONE 2–3</span></div>
+            </button>
+
+            <button type="button" class="prog-card" data-cat="strength" data-program="power" aria-pressed="false">
+              <span class="prog-badge">Strength</span>
+              <h3>Barbell Force &amp; Power</h3>
+              <p>Dynamic-effort squats, Olympic pull derivatives, and peak-wattage sled drives.</p>
+              <div class="prog-specs"><span>60 MIN · 3X/WK</span><span>PEAK WATT</span></div>
+            </button>
+
+            <button type="button" class="prog-card" data-cat="conditioning" data-program="metcon" aria-pressed="false">
+              <span class="prog-badge">Conditioning</span>
+              <h3>Threshold MetCon 45</h3>
+              <p>Lactate-threshold intervals across Concept2 ergs, Assault Bikes, and heavy sled lanes.</p>
+              <div class="prog-specs"><span>45 MIN · 3X/WK</span><span>ZONE 4</span></div>
+            </button>
+
+            <button type="button" class="prog-card" data-cat="conditioning" data-program="vo2" aria-pressed="false">
+              <span class="prog-badge">Conditioning</span>
+              <h3>VO2 Max Engine Lab</h3>
+              <p>Norwegian 4x4 aerobic power blocks calibrated to expand oxygen uptake and HR recovery.</p>
+              <div class="prog-specs"><span>40 MIN · 2X/WK</span><span>ZONE 4–5</span></div>
+            </button>
+
+            <button type="button" class="prog-card" data-cat="conditioning" data-program="hybrid" aria-pressed="false">
+              <span class="prog-badge">Conditioning</span>
+              <h3>Hybrid Athlete Protocol</h3>
+              <p>Polarized 5-day split uniting heavy barbell work with structured aerobic endurance.</p>
+              <div class="prog-specs"><span>60 MIN · 5X/WK</span><span>POLARIZED</span></div>
+            </button>
+
+            <button type="button" class="prog-card" data-cat="recovery" data-program="recovery" aria-pressed="false">
+              <span class="prog-badge">Recovery</span>
+              <h3>Contrast &amp; Mobility Reset</h3>
+              <p>Loaded joint CARs, 165&deg;F infrared sauna, and 48&deg;F cold plunge parasympathetic reset.</p>
+              <div class="prog-specs"><span>45 MIN · DAILY</span><span>ZONE 1</span></div>
+            </button>
+          </div>
+
+          <aside class="inspector-panel" aria-label="Selected program telemetry inspector">
+            <span class="eyebrow">LIVE BLOCK INSPECTOR</span>
+            <h3 id="inspTitle">Structural Hypertrophy 01</h3>
+            <p id="inspDesc" style="color:var(--fg-muted);font-size:14.5px;margin:0;"></p>
+            <div class="inspector-grid">
+              <div class="insp-box"><span class="insp-box-lbl">Target HR</span><span class="insp-box-val" id="inspZone">Zone 2–3</span></div>
+              <div class="insp-box"><span class="insp-box-lbl">Intensity</span><span class="insp-box-val" id="inspRpe">RPE 8.0–9.0</span></div>
+              <div class="insp-box"><span class="insp-box-lbl">Cadence</span><span class="insp-box-val" id="inspDur">55 Min · 4x/Wk</span></div>
+              <div class="insp-box"><span class="insp-box-lbl">Studio Bay</span><span class="insp-box-val" id="inspArena">Rack Bay A</span></div>
+            </div>
+            <span class="eyebrow" style="margin-bottom:10px;">WEEKLY MICROCYCLE</span>
+            <ul class="microcycle-list" id="inspSplit"></ul>
+            <a class="btn btn-primary" id="inspJoinCta" href="join.html?goal=strength" style="width:100%;">Calibrate HR Zones For This Track &rarr;</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="pf-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="pf-brand">
+          <span class="pf-brand-mark" aria-hidden="true">PF</span>
+          <span>PULSEFORGE</span>
+        </div>
+        <p class="footer-copy" style="margin:8px 0 0;">418 Mercer St, New York · Open 05:30–22:00 Daily</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">01 Lab Home</a>
+        <a href="programs.html">02 Programs</a>
+        <a href="join.html">03 HR Calc &amp; Join</a>
+      </nav>
+      <div class="footer-copy">&copy; 2026 PULSEFORGE Performance Lab.</div>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

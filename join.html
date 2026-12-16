@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Calculator & Join — PULSEFORGE Performance Lab</title>
+  <meta name="description" content="Calculate your Karvonen heart-rate zones, weekly TRIMP load, and reserve a baseline lab assessment.">
+  <script>!function(){try{var t=localStorage.getItem('pf_theme');if(t==='carbon'||t==='chalk'||t==='titanium')document.documentElement.setAttribute('data-theme',t);}catch(e){}}();</script>
+  
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scroll-rail" aria-hidden="true"><div class="scroll-rail-fill" id="scrollRailFill"></div></div>
+  <header class="pf-header">
+    <div class="wrap pf-header-inner">
+      <a class="pf-brand" href="index.html">
+        <span class="pf-brand-mark" aria-hidden="true">PF</span>
+        <span>PULSEFORGE</span>
+        <span class="pf-brand-tag">LAB // NYC</span>
+      </a>
+
+      <nav class="pf-nav" aria-label="Primary pages">
+        <a class="pf-nav-link" href="index.html">01 Lab</a>
+        <a class="pf-nav-link" href="programs.html">02 Programs</a>
+        <a class="pf-nav-link" href="join.html" aria-current="page">03 Join &amp; Calc</a>
+      </nav>
+
+      <div class="pf-header-right">
+        <div class="theme-bar" role="group" aria-label="Color theme">
+          <button type="button" class="theme-swatch is-active" data-set-theme="carbon" aria-label="Carbon dark theme" aria-pressed="true"><span class="swatch-chip swatch-chip--carbon"></span></button>
+          <button type="button" class="theme-swatch" data-set-theme="chalk" aria-label="Chalk light theme" aria-pressed="false"><span class="swatch-chip swatch-chip--chalk"></span></button>
+          <button type="button" class="theme-swatch" data-set-theme="titanium" aria-label="Titanium slate theme" aria-pressed="false"><span class="swatch-chip swatch-chip--titanium"></span></button>
+        </div>
+        <a class="btn btn-primary btn-sm" href="join.html#booking">Book Lab Trial</a>
+      </div>
+
+      <div class="mob-controls">
+        <button type="button" class="mob-btn" id="mobThemeCycle" aria-label="Cycle color theme">
+          <span class="mob-theme-dot" aria-hidden="true"></span>
+          <span id="mobThemeLabel">Carbon</span>
+        </button>
+        <button type="button" class="mob-btn" id="mobMenuOpen" aria-controls="bottomSheet" aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true"></div>
+  <aside class="bottom-sheet" id="bottomSheet" aria-hidden="true" aria-label="Mobile navigation">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <span class="sheet-title">PulseForge · 3-Page Navigation</span>
+      <button type="button" class="sheet-close" id="mobMenuClose" aria-label="Close navigation">Close</button>
+    </div>
+    <nav class="sheet-links" aria-label="Mobile pages">
+      <a class="sheet-link" href="index.html"><span>01 · Performance Lab (Home)</span><span>&rarr;</span></a>
+      <a class="sheet-link" href="programs.html"><span>02 · Training Programs</span><span>&rarr;</span></a>
+      <a class="sheet-link" href="join.html" aria-current="page"><span>03 · HR Calculator &amp; Join</span><span>&rarr;</span></a>
+    </nav>
+    <div class="sheet-themes" role="group" aria-label="Mobile themes">
+      <button type="button" class="sheet-theme-btn is-active" data-set-theme="carbon"><span class="swatch-chip swatch-chip--carbon"></span>Carbon</button>
+      <button type="button" class="sheet-theme-btn" data-set-theme="chalk"><span class="swatch-chip swatch-chip--chalk"></span>Chalk</button>
+      <button type="button" class="sheet-theme-btn" data-set-theme="titanium"><span class="swatch-chip swatch-chip--titanium"></span>Titanium</button>
+    </div>
+  </aside>
+  <main>
+    <section class="subpage-hero">
+      <div class="wrap">
+        <span class="eyebrow">03 / DIAGNOSTIC CALCULATOR &amp; MEMBERSHIP</span>
+        <h1 class="subpage-h1">Calibrate Your Zones.<br>Reserve Your Lab Slot.</h1>
+        <p class="hero-lead">
+          Compute your 5 Karvonen heart-rate zones and weekly TRIMP training load below, then lock in your preferred membership tier for a 1-on-1 baseline assessment.
+        </p>
+      </div>
+    </section>
+
+    <section class="section-pad" id="booking">
+      <div class="wrap join-workbench">
+        <div class="panel-box" aria-label="Heart rate and training load calculator">
+          <span class="eyebrow">KARVONEN HR &amp; TRIMP CALCULATOR</span>
+          <h2 class="section-title" style="font-size:1.75rem;margin-bottom:20px;">Biometric Load Estimator</h2>
+
+          <div class="slider-group">
+            <div class="slider-row"><label for="ageRange">Athlete Age</label><span class="slider-val" id="ageVal">30 yrs</span></div>
+            <input type="range" id="ageRange" min="18" max="70" value="30">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row"><label for="rhrRange">Resting Heart Rate (RHR)</label><span class="slider-val" id="rhrVal">56 bpm</span></div>
+            <input type="range" id="rhrRange" min="42" max="85" value="56">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row"><label for="sessRange">Weekly Training Sessions</label><span class="slider-val" id="sessVal">4 days / wk</span></div>
+            <input type="range" id="sessRange" min="2" max="6" value="4">
+          </div>
+
+          <div class="slider-row" style="margin-bottom:4px;"><span>Primary Focus</span></div>
+          <div class="goal-pills" role="group" aria-label="Primary training focus">
+            <button type="button" class="goal-pill" data-goal="strength">Strength</button>
+            <button type="button" class="goal-pill is-active" data-goal="hybrid">Hybrid</button>
+            <button type="button" class="goal-pill" data-goal="endurance">Endurance</button>
+          </div>
+
+          <div class="hr-summary">
+            <div class="hr-stat"><span class="hr-stat-lbl">Max HR</span><span class="hr-stat-val mono" id="outMaxHr">190 bpm</span></div>
+            <div class="hr-stat"><span class="hr-stat-lbl">HR Reserve</span><span class="hr-stat-val mono" id="outHrr">134 bpm</span></div>
+            <div class="hr-stat"><span class="hr-stat-lbl">Weekly TRIMP</span><span class="hr-stat-val mono" id="outTrimp">232 pts</span></div>
+          </div>
+
+          <div class="zone-bars" aria-label="Five heart rate training zones">
+            <div class="zone-row"><span>Z1 Recovery</span><div class="zone-track"><div class="zone-fill" id="z1Bar" style="width:36%"></div></div><span class="zone-bpm" id="z1Bpm">123–136 bpm</span></div>
+            <div class="zone-row"><span>Z2 Aerobic</span><div class="zone-track"><div class="zone-fill" id="z2Bar" style="width:54%"></div></div><span class="zone-bpm" id="z2Bpm">136–150 bpm</span></div>
+            <div class="zone-row"><span>Z3 Tempo</span><div class="zone-track"><div class="zone-fill" id="z3Bar" style="width:72%"></div></div><span class="zone-bpm" id="z3Bpm">150–163 bpm</span></div>
+            <div class="zone-row"><span>Z4 Threshold</span><div class="zone-track"><div class="zone-fill" id="z4Bar" style="width:88%"></div></div><span class="zone-bpm" id="z4Bpm">163–177 bpm</span></div>
+            <div class="zone-row"><span>Z5 Peak VO2</span><div class="zone-track"><div class="zone-fill" id="z5Bar" style="width:100%"></div></div><span class="zone-bpm" id="z5Bpm">177–190 bpm</span></div>
+          </div>
+
+          <div class="rec-box">
+            <span id="recTrackText">Recommended: Hybrid Athlete Protocol + Contrast Reset (Polarized Z2/Z4)</span>
+            <a class="mono" href="programs.html" style="color:var(--accent);font-weight:700;">View Track &rarr;</a>
+          </div>
+        </div>
+
+        <div class="panel-box" aria-label="Membership selection and trial booking">
+          <span class="eyebrow">MEMBERSHIP &amp; LAB ASSESSMENT</span>
+          <h2 class="section-title" style="font-size:1.75rem;margin-bottom:18px;">Select Tier &amp; Book Trial</h2>
+
+          <div class="tier-grid" role="group" aria-label="Membership tiers">
+            <button type="button" class="tier-btn" data-tier-label="Foundry Access ($145/mo)" aria-pressed="false">
+              <span class="tier-name">Foundry Access</span>
+              <span class="tier-price mono">$145</span>
+              <span class="tier-sub">Open Lab + Plunge</span>
+            </button>
+            <button type="button" class="tier-btn is-active" data-tier-label="Performance Pro ($225/mo)" aria-pressed="true">
+              <span class="tier-name">Performance Pro</span>
+              <span class="tier-price mono">$225</span>
+              <span class="tier-sub">All 6 Tracks + HRV</span>
+            </button>
+            <button type="button" class="tier-btn" data-tier-label="Apex 1-on-1 ($410/mo)" aria-pressed="false">
+              <span class="tier-name">Apex 1-on-1</span>
+              <span class="tier-price mono">$410</span>
+              <span class="tier-sub">Private Coaching</span>
+            </button>
+          </div>
+
+          <form class="form-grid" id="joinForm" novalidate>
+            <div class="field">
+              <label for="selectedTierInput">Selected Membership Tier</label>
+              <input type="text" id="selectedTierInput" name="tier" value="Performance Pro ($225/mo)" readonly>
+            </div>
+            <div class="field">
+              <label for="memberName">Full Name</label>
+              <input type="text" id="memberName" name="name" placeholder="Jordan Hayes" required>
+            </div>
+            <div class="field">
+              <label for="memberEmail">Email Address</label>
+              <input type="email" id="memberEmail" name="email" placeholder="jordan@example.com" required>
+            </div>
+            <div class="field">
+              <label for="slotSelect">Preferred Baseline Slot</label>
+              <select id="slotSelect" name="slot">
+                <option value="Morning (06:30–09:00)">Morning (06:30–09:00)</option>
+                <option value="Midday (12:00–14:30)">Midday (12:00–14:30)</option>
+                <option value="Evening (17:30–20:00)">Evening (17:30–20:00)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Reserve Baseline Assessment</button>
+          </form>
+          <p class="form-reply" id="joinReply" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="pf-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="pf-brand">
+          <span class="pf-brand-mark" aria-hidden="true">PF</span>
+          <span>PULSEFORGE</span>
+        </div>
+        <p class="footer-copy" style="margin:8px 0 0;">418 Mercer St, New York · Open 05:30–22:00 Daily</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">01 Lab Home</a>
+        <a href="programs.html">02 Programs</a>
+        <a href="join.html">03 HR Calc &amp; Join</a>
+      </nav>
+      <div class="footer-copy">&copy; 2026 PULSEFORGE Performance Lab.</div>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
